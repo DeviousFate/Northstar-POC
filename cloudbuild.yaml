@@ -1,0 +1,55 @@
+substitutions:
+  _REGION: us-central1
+  _CLUSTER: northstar-credit
+  _NAMESPACE: northstar
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "-t", "${_REGION}-docker.pkg.dev/$PROJECT_ID/northstar/api:$SHORT_SHA", "backend"]
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - VITE_API_URL=/api/v1
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/northstar/web:$SHORT_SHA
+      - frontend
+  - name: gcr.io/cloud-builders/docker
+    args: ["push", "${_REGION}-docker.pkg.dev/$PROJECT_ID/northstar/api:$SHORT_SHA"]
+  - name: gcr.io/cloud-builders/docker
+    args: ["push", "${_REGION}-docker.pkg.dev/$PROJECT_ID/northstar/web:$SHORT_SHA"]
+  - name: gcr.io/cloud-builders/kubectl
+    args:
+      - apply
+      - -k
+      - k8s
+    env:
+      - CLOUDSDK_COMPUTE_REGION=${_REGION}
+      - CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER}
+  - name: gcr.io/cloud-builders/kubectl
+    args:
+      - set
+      - image
+      - deployment/northstar-api
+      - api=${_REGION}-docker.pkg.dev/$PROJECT_ID/northstar/api:$SHORT_SHA
+      - --namespace=${_NAMESPACE}
+    env:
+      - CLOUDSDK_COMPUTE_REGION=${_REGION}
+      - CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER}
+  - name: gcr.io/cloud-builders/kubectl
+    args:
+      - set
+      - image
+      - deployment/northstar-web
+      - web=${_REGION}-docker.pkg.dev/$PROJECT_ID/northstar/web:$SHORT_SHA
+      - --namespace=${_NAMESPACE}
+    env:
+      - CLOUDSDK_COMPUTE_REGION=${_REGION}
+      - CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER}
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/northstar/api:$SHORT_SHA
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/northstar/web:$SHORT_SHA
+
+options:
+  logging: CLOUD_LOGGING_ONLY

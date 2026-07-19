@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: northstar-config
+  namespace: northstar
+data:
+  APP_ENV: production
+  CORS_ORIGINS: "https://credit.example.com"
+  SEED_DEMO_DATA: "false"
+  GCP_PROJECT_ID: "YOUR_PROJECT_ID"
+  GCS_DOCUMENT_BUCKET: "YOUR_DOCUMENT_BUCKET"
+  PUBSUB_UNDERWRITING_TOPIC: "underwriting-events"
+  INSTANCE_CONNECTION_NAME: "YOUR_PROJECT_ID:us-central1:northstar-postgres"
+

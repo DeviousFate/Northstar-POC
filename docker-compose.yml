@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: credit_analysis
+      POSTGRES_USER: northstar
+      POSTGRES_PASSWORD: northstar_local
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U northstar -d credit_analysis"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      APP_ENV: local-docker
+      DATABASE_URL: postgresql+psycopg://northstar:northstar_local@db:5432/credit_analysis
+      CORS_ORIGINS: http://localhost:8080
+      SEED_DEMO_DATA: "true"
+      GCP_PROJECT_ID: ${GCP_PROJECT_ID:-}
+      GCS_DOCUMENT_BUCKET: ${GCS_DOCUMENT_BUCKET:-}
+      PUBSUB_UNDERWRITING_TOPIC: ${PUBSUB_UNDERWRITING_TOPIC:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api/v1
+    depends_on:
+      - api
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
+
