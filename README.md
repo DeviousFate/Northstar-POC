@@ -96,5 +96,6 @@ npm.cmd run build
 
 ## Credit and security controls
 
+Disclaimer for legal reasons:
 The current scorecard is a transparent demonstration policy, not a validated lending model. Before real credit decisions, add identity and role-based access, encryption and retention policies, model governance, adverse-action reason mapping, fair-lending testing, data lineage, immutable audit events, approval authorities, migrations, backups, and institution-specific policy validation. Keep a human decision-maker in the approval workflow.
 
