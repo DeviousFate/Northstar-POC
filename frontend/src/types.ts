@@ -67,6 +67,13 @@ export interface StressResult {
   outcome: 'Pass' | 'Watch' | 'Fail'
 }
 
+export interface CloudStatus {
+  provider: string
+  project_configured: boolean
+  document_storage: string
+  event_bus: string
+}
+
 export interface BorrowerInput {
   legal_name: string
   industry: string
@@ -83,4 +90,3 @@ export interface BorrowerInput {
     current_liabilities: number
   }
 }
-
